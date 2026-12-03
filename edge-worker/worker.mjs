@@ -13,6 +13,12 @@ import { LEGAL, CONSENT_JS } from "./legal-content.mjs";
 
 const ADDRESS = "26895 Aliso Creek Rd #B306, Aliso Viejo, CA 92656";
 
+// Page-specific accessibility fixes (WCAG 2.1 AA audit, Dec 2026), added at the end of <head> so they follow the site CSS.
+// BDH: the +/- signs on expandable summaries are drawn by CSS; give them empty alt text so screen readers skip them.
+const BDH_CSS = 'html .proof-item[data-astro-cid-lcdefpme] summary[data-astro-cid-lcdefpme]::before{content:"+" / ""}html .proof-item[data-astro-cid-lcdefpme][open] summary[data-astro-cid-lcdefpme]::before{content:"\\2013" / ""}html details[data-astro-cid-lcdefpme].qa summary[data-astro-cid-lcdefpme]::after{content:"+" / ""}html details[data-astro-cid-lcdefpme].qa[open] summary[data-astro-cid-lcdefpme]::after{content:"\\2013" / ""}';
+// enviRŌNment: "Built by" footer text to 5.13:1 contrast (the link has opacity .85, so the color is set darker), and let the two-column section shrink at phone width (no sideways scroll at 320px).
+const ENV_CSS = 'html a[href$="kaizenailab.com"] > span{color:#465257}@media (max-width:600px){html .wrap.split>*{min-width:0}}';
+
 const SITES = {
   bdh: {
     hosts: ["bdhconsultants.com", "www.bdhconsultants.com"],
@@ -27,6 +33,7 @@ const SITES = {
     ],
     footerNote: `BDH Consultants LLC · ${ADDRESS}. BDH Consultants provides business consulting, not legal, tax, or investment advice.`,
     formNote: 'We use what you send only to reply to you. See our <a href="/privacy/">Privacy Policy</a>.',
+    extraCss: BDH_CSS,
   },
   env: {
     hosts: ["environmentlending.com", "www.environmentlending.com"],
@@ -44,6 +51,7 @@ const SITES = {
     footerNote: `enviRŌNment is loan software offered by CVDH LLC, ${ADDRESS}. CVDH LLC is not a lender or loan broker, does not make or arrange loans, and does not make credit decisions. Pricing shown is illustrative; your quote controls.`,
     formNote: 'We use your email only to schedule your demo and follow up about it. See our <a href="/privacy">Privacy Policy</a>.',
     fixLinks: true,
+    extraCss: ENV_CSS,
   },
 };
 
@@ -102,7 +110,12 @@ function transform(res, key, s) {
 
   return new HTMLRewriter()
     .on("html", { element(e) { if (!e.getAttribute("lang")) e.setAttribute("lang", "en"); } })
-    .on("head", { element(e) { e.prepend(head.join(""), { html: true }); } })
+    .on("head", {
+      element(e) {
+        e.prepend(head.join(""), { html: true });
+        if (s.extraCss) e.append(`<style>${s.extraCss}</style>`, { html: true });
+      },
+    })
     .on("script[src]", {
       element(e) { if (s.consent && TRACKER_SRC.test(e.getAttribute("src") || "")) e.remove(); },
     })
