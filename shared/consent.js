@@ -99,7 +99,11 @@
     row.appendChild(rej); row.appendChild(acc);
     banner.appendChild(h); banner.appendChild(p); banner.appendChild(row);
     banner.addEventListener("keydown", function (e) { if (e.key === "Escape") { choose("reject"); } });
-    document.body.appendChild(banner);
+    // Put the banner right after the skip link (not at the end of the page), so keyboard users reach it first.
+    var skl = null, ska = document.querySelectorAll("a[href^='#']");
+    for (var ski = 0; ski < ska.length; ski++) { if (/skip/i.test(ska[ski].textContent || "")) { skl = ska[ski]; break; } }
+    while (skl && skl.parentNode !== document.body) skl = skl.parentNode;
+    if (skl) document.body.insertBefore(banner, skl.nextSibling); else document.body.insertBefore(banner, document.body.firstChild);
     if (returnFocusTo) banner.focus();
   }
 
